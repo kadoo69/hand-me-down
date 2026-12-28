@@ -1,0 +1,46 @@
+@font-face{font-family:Bricolage;src:url(/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#241c1b;--soft:#6b5f5c;--line:#e5dedb;--cloth:#fff;--yarn:#a3202e;--spring:cubic-bezier(.3,1.35,.5,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--cloth);color:var(--ink);font:400 17px/1.45 Bricolage,ui-rounded,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(440px,1fr);min-height:100vh}
+.wool{position:sticky;top:0;height:100vh;display:block;width:100%}
+.side{padding:56px clamp(28px,4vw,64px) 72px;max-width:640px;width:100%}
+h1{font-size:clamp(32px,3.6vw,46px);line-height:1.04;letter-spacing:-.03em;font-weight:700;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;letter-spacing:-.015em;font-weight:650;margin:0 0 8px}
+p{margin:0;color:var(--soft);text-wrap:pretty}
+label,legend{font-weight:550}fieldset{border:0;padding:0;margin:28px 0 0;min-width:0}legend{padding:0;margin-bottom:4px}
+input[type=text],textarea{font:inherit;color:inherit;width:100%;padding:14px 16px;border:1.5px solid #93847f;border-radius:14px;background:#fff}
+::placeholder{color:#7b6e6a}
+button,.btn{font:600 17px/1.1 Bricolage,ui-rounded,system-ui,sans-serif;padding:0 22px;min-height:52px;border-radius:16px;border:1.5px solid var(--yarn);background:var(--yarn);color:#fff;cursor:pointer;transition:transform .12s;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+button:active,.btn:active{transform:scale(.97)}.btn{text-decoration:none}button:disabled{opacity:.55;cursor:default;transform:none}
+.quiet{background:#fff;color:var(--ink);border-color:#93847f}.wide{width:100%}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.can{display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 0;border-bottom:1px solid var(--line);font-weight:450;cursor:pointer}
+.can>span{flex:1}.can input[type=checkbox]{appearance:none;width:46px;height:28px;border-radius:14px;background:#93847f;margin:0;position:relative;flex:none;cursor:pointer;transition:background .15s}
+.can input[type=checkbox]:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;left:3px;top:3px;transition:transform .15s}
+.can input[type=checkbox]:checked{background:var(--yarn)}.can input[type=checkbox]:checked:after{transform:translateX(18px)}.can input[type=checkbox]:after{transition:transform .38s var(--spring),width .2s}.can input[type=checkbox]:active:after{width:26px}.can input[type=checkbox]:checked:active:after{transform:translateX(14px)}
+.most{display:flex;align-items:center;gap:14px;padding:4px 0 12px;border-bottom:1px solid var(--line);font-size:16px}.can.has{border-bottom:0;padding-bottom:0}
+.most{min-height:64px}.most output{min-width:8.4em;color:var(--ink);text-align:right;white-space:nowrap}
+input[type=range]{appearance:none;background:none;flex:1;min-width:0;height:48px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(var(--yarn),var(--yarn)) 0/var(--p) 100% no-repeat,var(--line)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--yarn)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:2px solid var(--yarn);transition:transform .3s var(--spring)}input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--yarn)}
+.roll{display:inline-flex;font-variant-numeric:tabular-nums;height:1.45em;line-height:1.45;overflow:hidden;vertical-align:bottom}.roll i{font-style:normal;display:block;transition:transform .5s var(--spring)}.roll i b{display:block;font-weight:inherit;height:1.45em}
+action-button,copy-button,segmented-control{font-family:Bricolage,ui-rounded,system-ui,sans-serif;font-weight:600;max-width:100%}
+/* Bluma keeps 5px of room round its buttons. This lines them up with everything else. */
+action-button,copy-button{margin:-5px}.row>action-button{margin-right:-1px}
+.hold{position:relative;min-height:44px;padding:0;border:0;border-radius:14px;overflow:hidden;font-size:16px;background:#f3eeec;color:var(--ink);flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold>span{display:grid;place-items:center;padding:0 18px;min-height:44px}.hold b{grid-area:1/1;font-weight:600;visibility:hidden}.hold b.on{visibility:visible}
+.hold>span+span{position:absolute;inset:0;background:var(--yarn);color:#fff;clip-path:inset(0 100% 0 0);transition:clip-path .28s ease-out}.hold.down>span+span{clip-path:inset(0);transition:clip-path .85s linear}.hold.done>span+span{clip-path:inset(0);transition:none}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}.in>*{animation:up .55s var(--spring) backwards;animation-delay:calc(var(--i,0)*55ms)}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pick label{position:relative;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #93847f;border-radius:22px;font-size:16px;font-weight:500}
+.pick input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}.pick input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.link{display:flex;gap:10px;margin-top:14px}.link input{flex:1;min-width:0;text-overflow:ellipsis}
+.err{font-weight:600;color:var(--ink)}ul{list-style:none;margin:0;padding:0}
+s{text-decoration-thickness:1.5px;color:var(--soft)}
+.wool{z-index:0}.side{position:relative;z-index:1}
+@media(max-width:860px){.two{display:block;min-height:0}.wool{position:fixed;inset:0;height:100svh}.side{margin-top:33svh;min-height:67svh;padding:28px 20px 56px;max-width:none;background:var(--cloth);border-radius:26px 26px 0 0;transition:margin-top .7s cubic-bezier(.2,.8,.2,1)}.early .side{margin-top:104svh}.gone .side{margin-top:66svh;min-height:34svh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* The helper itself */
+.ball{display:block;width:104px;height:104px;margin:0 0 14px -9px;filter:drop-shadow(0 10px 12px rgba(60,20,20,.28))}

@@ -1,0 +1,4 @@
+// The font, the look, the knitting and the moving buttons, shared by every page. The files in ui/ come from bluma.design and are kept exactly as given.
+import fs from 'node:fs'; import {gzipSync} from 'node:zlib';
+const F=new Map(['/look.css','/knit.js','/ball.js','/parts.js','/mic.js','/code.js','/dock.css','/bricolage.woff2','/ui/action-button.js','/ui/copy-button.js','/ui/segmented-control.js'].map(u=>{const b=fs.readFileSync(new URL('.'+u,import.meta.url)),font=u.endsWith('2');return [u,{b,gz:font?null:gzipSync(b),t:font?'font/woff2':u.endsWith('css')?'text/css':'text/javascript'}]}));
+export const asset=(q,r)=>{const f=q.method==='GET'&&F.get(q.url);if(!f)return false;const z=f.gz&&/\bgzip\b/.test(q.headers['accept-encoding']||'');r.writeHead(200,{'content-type':f.t,'cache-control':'max-age=600','x-content-type-options':'nosniff',vary:'accept-encoding',...(z?{'content-encoding':'gzip'}:{})});r.end(z?f.gz:f.b);return true};

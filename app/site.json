@@ -1,0 +1,14 @@
+{
+  "name": "Corner Bakery",
+  "notice": "",
+  "hours": {
+    "Weekdays": "7 to 17",
+    "Saturday": "8 to 16",
+    "Sunday": "Closed"
+  },
+  "prices": {
+    "Croissant": 3.5,
+    "Sourdough": 7,
+    "Flat white": 4
+  }
+}

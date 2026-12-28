@@ -1,0 +1,28 @@
+{
+  "giver": "Sam",
+  "jobs": [
+    {
+      "do": "notice",
+      "label": "Put up a notice",
+      "field": "notice",
+      "type": "text",
+      "max": 80,
+      "perDay": 5
+    },
+    {
+      "do": "price",
+      "label": "Change a price",
+      "field": "prices",
+      "type": "number",
+      "maxMove": 0.3,
+      "perDay": 10
+    },
+    {
+      "do": "hours",
+      "label": "Change opening hours",
+      "field": "hours",
+      "type": "hours",
+      "perDay": 10
+    }
+  ]
+}

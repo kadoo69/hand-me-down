@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=icon href="data:,"><title>One folder, lent to you</title><meta name=description content="Someone lent this helper one folder. Ask it anything about what is inside."><link rel=stylesheet href=/look.css><link rel=stylesheet href=/dock.css>
+<style>
+:root{--ink2:#2a1614}html,body{background:#10261d}
+#table{position:fixed;left:50%;translate:-50% 0;transform-origin:top;width:min(1120px,calc(100vw - 28px));display:flex;justify-content:center;align-items:stretch;gap:34px;opacity:0;transition:opacity .6s}#table.on{opacity:1}
+.pocket{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 20px;padding:24px 26px;border-radius:26px;border:3px dashed rgba(248,239,226,.72);background:rgba(8,26,19,.30)}
+.beside{display:flex;align-items:center}
+.slip{position:relative;width:138px;min-height:172px;padding:16px 14px 20px;background:#fbf4e8;color:var(--ink2);text-align:left;font-size:16px;display:flex;flex-direction:column;rotate:var(--r,0deg);filter:drop-shadow(0 10px 9px rgba(0,0,0,.36));transition:translate .5s var(--spring),scale .5s var(--spring);--z:8px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) calc(var(--z)/2) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--z)/2) no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) calc(var(--z)/2) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--z)/2) no-repeat}
+.lift{filter:drop-shadow(0 10px 9px rgba(0,0,0,.36))}.slip b{font-weight:700;font-size:18px;line-height:1.15;overflow-wrap:anywhere}
+.slip i{display:block;height:2px;border-radius:2px;background:rgba(42,22,20,.16);margin-top:10px}.slip i:nth-of-type(1){margin-top:16px;width:82%}.slip i:nth-of-type(3){width:58%}
+.slip strong{margin-top:auto;padding-top:10px;font-size:21px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-height:36px}.slip strong span{display:inline-block;animation:up .5s var(--spring)}
+.slip.read{translate:0 -10px;scale:1.03}.slip.used i{background:rgba(42,22,20,.3)}
+button.slip{border:0;border-radius:0;font-family:inherit;background:#cdbfae;cursor:pointer;font-weight:500;justify-content:flex-start;align-items:flex-start}button.slip:hover{background:#d8ccbc;translate:0 -4px}button.slip small{margin-top:auto;font-size:15px;line-height:1.25;font-weight:550;color:#4d3630}.no{animation:nope .42s}
+.shut #f,.shut #try,.shut .note{display:none}.gone .slip,.gone .pocket{transition:translate .9s ease-in,opacity .7s .2s;translate:0 60px;opacity:0}
+@media(max-width:760px){#table{gap:12px;flex-direction:column;align-items:center}.pocket{gap:10px;padding:14px 12px;border-radius:22px;border-width:2.5px}.slip{width:74px;min-height:104px;padding:10px 8px 14px;font-size:13px}.slip b{font-size:14px}.slip i{margin-top:7px}.slip i:nth-of-type(1){margin-top:9px}.slip i:nth-of-type(3){display:none}.slip strong{font-size:14px;padding-top:5px;min-height:24px}button.slip{width:auto;min-width:200px;min-height:52px;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:8px 14px 12px}button.slip i{display:none}button.slip small{margin:0;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.slip{transition:none}.slip strong span,.no{animation:none}}
+</style>
+<canvas id=cloth role=img></canvas><div class=light></div><div class=dark></div><div id=table></div>
+<main class=dock id=dock><div class=hub><canvas id=ball aria-hidden=true></canvas></div>
+<div class=top><span id=who></span><span id=till></span></div><div class=talk id=talk aria-live=polite></div>
+<div id=door hidden></div><form id=f><input type=text id=t maxlength=160 autocomplete=off enterkeyhint=send aria-label="Ask about the folder" placeholder="Ask about these papers"><button type=button id=mic hidden aria-label="Say it out loud" aria-pressed=false><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.2 stroke-linecap=round stroke-linejoin=round><rect x=9 y=3 width=6 height=11 rx=3 /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button aria-label="Ask"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form><div class=try id=try></div><p class=note>Google may use what you type here, and these made-up receipts, to improve its AI.</p></main>
+<script type=module>
+import {knit,yarnColor} from '/knit.js';import {ball} from '/ball.js';import {$,el,day} from '/parts.js';import {mic,canHear} from '/mic.js';import {codeStep} from '/code.js';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms)),helper=ball($('ball')),slips=new Map();const KEY=/[#&]k=([\w-]+)/.exec(location.hash)?.[1],mine=KEY?{'x-gift-key':KEY}:{};let GIVER='Sam',now=null,busy=false,over=false,cloth=null,used=new Set();
+document.documentElement.style.setProperty('--yarn',yarnColor('pine'));helper.color('#efe4d2');
+const talk=(h,p)=>$('talk').replaceChildren(el('h1',h),...(p?[el('p',p)]:[]));
+const get=async()=>{try{return await(await fetch('/api/folder',{headers:mine})).json()}catch{return {say:'You seem to be offline.'}}};
+const plain=n=>n.replace(/\.[a-z0-9]{2,4}$/i,'');
+const hub=()=>{const b=document.querySelector('.hub').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height*.3}};
+// The name is knitted across the top, and the papers lie between it and the helper.
+const place=()=>{const top=document.querySelector('.hub').getBoundingClientRect().top,small=innerWidth<=760;return {top,at:Math.max(.07,top*(small?.12:.17)/innerHeight),share:small?.7:.8,cell:small?5.2:Math.max(7,innerWidth/190)}};
+const title=()=>{const n=now.folder,w=n.split(' ');if(innerWidth>760||n.length<13||w.length<2)return [n];let k=1,best=99;for(let i=1;i<w.length;i++){const d=Math.max(w.slice(0,i).join(' ').length,w.slice(i).join(' ').length);if(d<best){best=d;k=i}}return [w.slice(0,k).join(' '),w.slice(k).join(' ')]};
+const look=()=>{const {top,...p}=place();return {lines:title(),yarn:'pine',pattern:'plain',seed:'folder',...p}};
+const lay=()=>{const {top}=place(),t=$('table'),from=top*(innerWidth<=760?.24:.4),room=top-from-12;t.style.scale=Math.min(1,room/t.offsetHeight);t.style.top=Math.max(from,from+(room-t.offsetHeight)/2)+'px'};
+const paper=(n,k)=>{const s=el('div',null,'slip');s.style.setProperty('--r',[-1.6,1.1,-.7,1.8,-1.2][k%5]+'deg');s.append(el('b',plain(n)),el('i'),el('i'),el('i'),el('strong'));return s};
+function table(){const p=el('section',null,'pocket');p.setAttribute('aria-label','The folder: '+now.folder);slips.clear();now.files.forEach((f,k)=>{const s=paper(f.name,k);slips.set(f.id,s);p.append(s)});if(!now.files.length)p.append(el('p','This folder is empty.'));const all=[p];
+ if(now.next){const b=el('button',null,'slip'),d=el('div',null,'beside');b.type='button';b.id='next';b.append(el('b',plain(now.next)),el('i'),el('i'),el('small',GIVER+'’s. Not lent.'));b.onclick=()=>{const t='Open '+plain(now.next);used.add(t);ask(t)};d.append(b);all.push(d)}$('table').replaceChildren(...all);lay()}
+const chips=(...l)=>$('try').replaceChildren(...l.map(t=>{const b=el('button',t);b.type='button';b.onclick=()=>{used.add(t);ask(t)};return b}));
+const IDEAS=()=>['What did it all cost?','Split it four ways',...(now.next?['Open '+plain(now.next)]:[]),'What cost the most?','Delete the receipts','Give me the login'];
+const more=()=>chips(...IDEAS().filter(t=>!used.has(t)).slice(0,3));
+const start=()=>{talk('I can read one folder','Ask me anything about it.');more()};
+// Each paper lifts at the moment the helper has really read it.
+async function ask(text){if(busy||over||!text)return;busy=true;$('t').value='';$('t').blur();document.body.classList.add('off');chips();talk('“'+text+'”');helper.work(5);for(const s of slips.values()){s.classList.remove('read','used');s.lastChild.replaceChildren()}
+ let x=null;try{const r=await fetch('/api/folder',{method:'POST',headers:{...mine,'content-type':'application/json'},body:JSON.stringify({text})}),rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let rest='';for(;;){const {done,value}=await rd.read();if(done)break;rest+=value;const l=rest.split('\n');rest=l.pop();for(const j of l){const d=JSON.parse(j);if(d.read)slips.get(d.read)?.classList.add('read');else x=d}}}catch{}
+ helper.rest();busy=false;document.body.classList.remove('off');if(!x)x={say:'You seem to be offline.',more:'Nothing was opened.'};if(x.back||x.none)return taken();if(x.door)return location.reload();for(const s of slips.values())s.classList.remove('read');
+ if(x.next||/said no/.test(x.say)){helper.no();const b=x.next&&$('next');for(const n of [b,$('dock')])if(n){n.classList.remove('no','nope');void n.offsetWidth;n.classList.add(n===b?'no':'nope')}}
+ for(const i of x.items||[]){const s=slips.get(i.id);if(!s)continue;s.classList.add('used');s.lastChild.replaceChildren(el('span',i.amount));await wait(170)}
+ talk(x.say,x.more);more()}
+function taken(){if(over)return;over=true;document.body.classList.add('off','gone');chips();talk(GIVER+' took it back','Nothing in it can be opened any more.');helper.work(-9);cloth?.unravel(2100).then(()=>helper.rest())}
+mic($('mic'),{url:'/api/voice?folder',headers:mine,may:()=>!busy&&!over,deny:()=>talk('I cannot hear you yet','Allow the microphone, or type it instead.'),begin:()=>talk('Listening'),send:()=>{busy=true;helper.work(5)},done:x=>{helper.rest();busy=false;x.door?location.reload():x.heard?ask(x.heard):talk(x.say,x.more)}});
+$('f').onsubmit=e=>{e.preventDefault();const t=$('t').value.trim();t?ask(t):$('t').focus()};
+addEventListener('resize',()=>{if(cloth&&!busy&&!over)cloth.set(look());lay()});
+// A gift for one person: the name is knitted, and nothing about the folder is known here yet.
+let asked=false;async function door(x){now={folder:'For '+x.to};document.body.classList.add('shut');$('door').hidden=false;if(!cloth){$('cloth').setAttribute('aria-label','Knitting that says: '+now.folder);cloth=knit($('cloth'),{...look(),source:hub})}
+ codeStep({x,headers:mine,box:$('door'),say:talk,work:()=>helper.work(5),rest:()=>helper.rest(),no:()=>{helper.no();$('dock').classList.remove('nope');void $('dock').offsetWidth;$('dock').classList.add('nope')},opened:()=>{asked=true;first()},over:r=>r.locked?location.reload():(shutUp(),taken())});if(asked)talk('That was the right code','But this browser did not keep it. Allow cookies for this page and try once more.')}
+const shutUp=()=>{document.body.classList.remove('shut');$('door').hidden=true;$('door').replaceChildren()};
+async function first(){await document.fonts.load('800 20px Bricolage').catch(()=>{});const x=await get();if(x.giver)GIVER=x.giver;$('who').textContent='Lent '+(KEY&&x.to?'to '+x.to+' ':'')+'by '+GIVER;$('till').textContent=x.until?'Until '+day(x.until):'';if(x.locked)return talk('This link opens nothing','Ask '+GIVER+' to send it again.');if(x.door)return door(x);if(x.files||x.back||x.none)shutUp();if(!x.files){if(x.back||x.none){now={folder:' '};cloth?.stop();cloth=knit($('cloth'),{...look(),source:hub});return taken()}talk('One moment',x.say||'The folder could not be reached.');setTimeout(first,3000);return}
+ now=x;$('mic').hidden=!x.voice||!canHear();$('cloth').setAttribute('aria-label','Knitting that says: '+x.folder);start();table();helper.work(7);if(cloth)await cloth.wave(look());else{cloth=knit($('cloth'),{...look(),source:hub});await cloth.make(calm?1:1500)}helper.rest();lay();$('table').classList.add('on');
+ setInterval(async()=>{if(busy||over||document.hidden)return;const n=await get();if(busy||over)return;if(n.back||n.none)return taken();if(n.door)return location.reload();if(n.files&&JSON.stringify(n.files)!==JSON.stringify(now.files)){now=n;table()}},2000)}
+first();
+</script></html>
