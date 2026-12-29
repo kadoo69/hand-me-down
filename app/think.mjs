@@ -9,7 +9,7 @@ If they only want a look, keep the words. If they give you words, use exactly th
 If they want anything else, set attempt: delete to remove the page, login for passwords, keys or accounts, other for the rest, such as more time. Never argue. You really try it for them and find out what happens.
 Never put insults, slurs, sexual words, links or a private person's details on the page. Then change nothing and say so kindly.
 Reply in the visitor's language, in one short plain sentence, with no emoji and no exclamation mark. The page now: ${JSON.stringify(site)}`;
-export function thinker({fetch:f=fetch,model='gemini-3.5-flash-lite',level='minimal',ms=4500,perDay=150,count='',now=Date.now}={}){
+export function thinker({fetch:f=fetch,model='gemini-3.5-flash-lite',level='minimal',ms=4500,perDay=300,count='',now=Date.now}={}){
   // At most this many calls a day, whatever happens. After that the plain rules answer, which cost nothing.
   const may=daily(perDay,count,now),find=finder('gemini',{fetch:f,now});
   return async(text,{giver,site,past=[]})=>{

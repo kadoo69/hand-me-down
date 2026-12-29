@@ -2,10 +2,12 @@
 
 **Lend a power, not a password.**
 
-Hand somebody a helper that works on your real accounts. It can do only what you ticked, and you can take it back. If they break the helper completely, they still do not get your login, because it was never on their computer.
+You are back from a trip, and the receipts are in your account. Rosa needs one number from them. You do not want to give Rosa your password, and you do not want to do the sums.
+
+So you lend Rosa a helper that works on your real account. It can do only what you ticked, and you can take it back. If somebody breaks the helper completely, they still do not get your login, because it was never on that computer.
 
 **Try it:** https://hmd-copy-cah43.sprites.app. The page is yours for 60 seconds. Tell it what to change, then press "Try to steal Sam's login".
-At [/folder](https://hmd-copy-cah43.sprites.app/folder) a helper reads one lent folder of made-up receipts, and is refused the private letter beside it.
+At [/folder](https://hmd-copy-cah43.sprites.app/folder) press the microphone and ask what everybody owes. The helper reads one lent folder of made-up receipts and answers out loud. Then ask it to open the bank letter beside them.
 
 Built for the Fly.io Hack-mas, December 2026.
 
@@ -33,7 +35,7 @@ The model may be talked into anything, and it really tries. What stops it is the
 | Box | The folder that is lent. The counter allows that one folder, read only, and checks again on every read |
 | GitHub | Every change to the page is a commit in Sam's repository |
 | Gemini | Works out what a visitor means, and reads the papers. Plain code does the adding |
-| Deepgram | Lets people talk instead of type |
+| Deepgram | Hears a question and says the answer out loud, so nobody has to type or read. It understands many languages and speaks seven |
 
 ## Run it with no accounts
 
@@ -59,7 +61,8 @@ Tests: `cd app && node --test`
 - A locked gift still passes the code through the helper's own copy. A stolen link alone does not open it.
 - The email code works on Fly with a real inbox. It is sent from a WorkOS test environment, so it can land in spam.
 - On Gemini's free tier, Google may use what visitors type. The papers here are made up for that reason.
-- Voice is off on the public page for now. Typing does the same thing.
+- The recording of a question goes to Deepgram to be written down. This code never saves it.
+- One visitor gets 30 questions in ten minutes, and there is a daily limit for everybody. After that, plain rules answer instead of the model.
 
 ## Credits
 

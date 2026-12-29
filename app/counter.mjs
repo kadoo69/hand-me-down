@@ -4,7 +4,7 @@ import { createDoor } from './door.mjs';
 const MAX_BODY_BYTES = 4000;
 const MAX_BATCH_JOBS = 12;
 const MAX_LOG = 200;
-const MAX_READS = 200;
+const MAX_READS = 3000;
 const MAX_DONE = 200;
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 // Reject C0/C1 controls, DEL, Unicode line/paragraph separators, Bidi controls, and < >.

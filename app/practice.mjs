@@ -7,7 +7,7 @@ const here=p=>fileURLToPath(new URL(p,import.meta.url)), listen=(s,port=0)=>new 
 // Made-up papers, so the folder works with no Box account.
 const PAPERS={11:['Train.txt','City Rail\nAirport to centre, 2 tickets\nTotal 18.40 EUR'],12:['Hotel.txt','Hotel Azul\n3 nights\nTotal 412.00 EUR'],13:['Dinner.txt','The Tile House\nDinner for 4\nTotal 96.50 EUR'],14:['Boat.txt','River Boats\n4 tickets\nTotal 60.00 EUR']};
 const papers={async list(){return Object.entries(PAPERS).map(([id,[name]])=>({id,name,size:60}))},async read(_,id){const p=Object.hasOwn(PAPERS,id)&&PAPERS[id];return p?{id,name:p[0],data:Buffer.from(p[1])}:null}};
-export async function practice({lend,me='Sam',port=0,env={},pagePort=0,seconds=60,workos=fakeWorkos(),lent=b=>b.gifts,front=u=>u,dir=fs.mkdtempSync(path.join(os.tmpdir(),'hand-me-down-'))}={}){
+export async function practice({lend,me='Sam',port=0,env={},pagePort=0,seconds=60,workos=fakeWorkos(),ears=null,lent=b=>b.gifts,front=u=>u,dir=fs.mkdtempSync(path.join(os.tmpdir(),'hand-me-down-'))}={}){
   const bakery=JSON.parse(fs.readFileSync(here('./site.json'),'utf8')), book=giftBook(dir,{files:papers,firstSite:site=>site==='page'?BASE:bakery}), procs=new Map(), servers=[], urls=new Map();
   const start=(file,extra)=>new Promise((ok,no)=>{const p=spawn(process.execPath,[here(file)],{env:{PATH:process.env.PATH,...extra}});p.stderr.on('data',d=>console.error(String(d)));p.on('exit',()=>no(new Error(file+' stopped')));p.stdout.on('data',d=>{const m=/PORT (\d+)/.exec(d);if(m)ok({p,url:'http://127.0.0.1:'+m[1]})})});
   book.folders=()=>[{id:'5',name:'Lisbon trip'},{id:'7',name:'Bank and tax'},{id:'8',name:'Photos'},{id:'9',name:'Work'}];
@@ -22,7 +22,7 @@ export async function practice({lend,me='Sam',port=0,env={},pagePort=0,seconds=6
   const shop=await start('./shop.mjs',{DIR:dir}), desk=createDesk({fly,book,me,site:'bakery',template:'template',checkpoint:'v1',targetLabel:'giver',practice:shop.url,tip:'No email is sent here. The code is always 246810.',jobs:lend!=='folder'});servers.push(desk);
   // The page that strangers can have for a minute. It is one more gift, with a key of its own.
   const key='practice',c=createCounter({gifts:n=>book.gifts(n),identify:()=>'the-page'});servers.push(c);if(!Object.hasOwn(book.read(),'the-page'))book.add('the-page',{...pageGift(createHash('sha256').update(key).digest('hex'),me),folder:{id:'5',name:'Lisbon trip'}});
-  const page=createPage({counter:await listen(c),key,seconds,next:{id:'99',name:'Bank letter.txt'}});servers.push(page.server);const pageUrl=await listen(page.server,pagePort);
+  const page=createPage({counter:await listen(c),key,seconds,ears,next:{id:'99',name:'Bank letter.txt'}});servers.push(page.server);const pageUrl=await listen(page.server,pagePort);
   return {page:pageUrl,desk:await listen(desk,port),shop:shop.url,book,close(){shop.p.kill();for(const p of procs.values())p.kill();for(const s of servers){s.closeAllConnections();s.close()}}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

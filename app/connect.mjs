@@ -10,6 +10,8 @@ export function finder(provider,{fetch:f=fetch,now=Date.now,host=''}={}){
   const find=async()=>base||looking||(now()<next?base:looking=look().finally(()=>{looking=null}));
   return Object.assign(find,{forget(ms=20000){base='';next=now()+ms}});
 }
+// One visitor cannot use up what is there for everybody. Fly itself writes the address; it is kept in memory for ten minutes and nowhere else.
+export function fair({most=30,ms=600000,now=Date.now}={}){const seen=new Map();return q=>{const who=q.headers['fly-client-ip'];if(!who)return true;const t=now(),l=(seen.get(who)||[]).filter(x=>x>t-ms);seen.delete(who);if(seen.size>=5000)seen.delete(seen.keys().next().value);if(l.length<most)l.push(t),seen.set(who,l);else{seen.set(who,l);return false}return true}}
 export function daily(perDay,count='',now=Date.now){
   let used={day:'',n:0};try{if(count)used=JSON.parse(fs.readFileSync(count,'utf8'))}catch{}
   return ()=>{const day=new Date(now()).toISOString().slice(0,10);if(used.day!==day)used={day,n:0};if(used.n>=perDay)return false;used.n++;if(count)try{fs.writeFileSync(count,JSON.stringify(used))}catch{return false}return true};
