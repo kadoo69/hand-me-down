@@ -2,7 +2,7 @@
 // The whole product on this computer, with no Fly account. The rules, the pages and the limits are the real ones; only the machines are pretend.
 // On Fly each gift is its own Sprite and Fly says which one is calling. Here each gift is its own process with its own private counter address.
 import {spawn} from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
-import {createCounter} from './counter.mjs'; import {giftBook} from './gifts.mjs'; import {createDesk} from './desk.mjs'; import {fakeFly,flyDriver,runCommand} from './fly.mjs'; import {createPage} from './page.mjs'; import {BASE,pageGift} from './page-gift.mjs'; import {createHash} from 'node:crypto'; import {workosCodes} from './door.mjs'; import {fakeWorkos} from './fake-workos.mjs';
+import {createCounter} from './counter.mjs'; import {giftBook} from './gifts.mjs'; import {createDesk} from './desk.mjs'; import {fakeFly,flyDriver,runCommand} from './fly.mjs'; import {createPage} from './page.mjs'; import {BASE,pageGift} from './page-gift.mjs'; import {createHash} from 'node:crypto'; import {createLend} from './lend.mjs'; import {workosCodes} from './door.mjs'; import {fakeWorkos} from './fake-workos.mjs';
 const here=p=>fileURLToPath(new URL(p,import.meta.url)), listen=(s,port=0)=>new Promise((ok,no)=>{s.once('error',no);s.listen(port,'127.0.0.1',()=>ok('http://127.0.0.1:'+s.address().port))});
 // Made-up papers, so the folder works with no Box account.
 const PAPERS={11:['Train.txt','City Rail\nAirport to centre, 2 tickets\nTotal 18.40 EUR'],12:['Hotel.txt','Hotel Azul\n3 nights\nTotal 412.00 EUR'],13:['Dinner.txt','The Tile House\nDinner for 4\nTotal 96.50 EUR'],14:['Boat.txt','River Boats\n4 tickets\nTotal 60.00 EUR']};
@@ -21,7 +21,7 @@ export async function practice({lend,me='Sam',port=0,env={},pagePort=0,seconds=6
   };
   const shop=await start('./shop.mjs',{DIR:dir}), desk=createDesk({fly,book,me,site:'bakery',template:'template',checkpoint:'v1',targetLabel:'giver',practice:shop.url,tip:'No email is sent here. The code is always 246810.',jobs:lend!=='folder'});servers.push(desk);
   // The page that strangers can have for a minute. It is one more gift, with a key of its own.
-  const key='practice',c=createCounter({gifts:n=>book.gifts(n),identify:()=>'the-page'});servers.push(c);if(!Object.hasOwn(book.read(),'the-page'))book.add('the-page',{...pageGift(createHash('sha256').update(key).digest('hex'),me),folder:{id:'5',name:'Lisbon trip'}});
+  const key='practice',c=createCounter({gifts:async n=>({...await book.gifts(n),lends:true}),lend:createLend(),identify:()=>'the-page'});servers.push(c);if(!Object.hasOwn(book.read(),'the-page'))book.add('the-page',{...pageGift(createHash('sha256').update(key).digest('hex'),me),folder:{id:'5',name:'Lisbon trip'}});
   const page=createPage({counter:await listen(c),key,seconds,ears,next:{id:'99',name:'Bank letter.txt'}});servers.push(page.server);const pageUrl=await listen(page.server,pagePort);
   return {page:pageUrl,desk:await listen(desk,port),shop:shop.url,book,close(){shop.p.kill();for(const p of procs.values())p.kill();for(const s of servers){s.closeAllConnections();s.close()}}};
 }

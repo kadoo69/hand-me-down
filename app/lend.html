@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=icon href="data:,"><title>Lend one folder</title><meta name=description content="Lend a friend one folder, see what is opened, and take it back."><link rel=stylesheet href=/look.css><link rel=stylesheet href=/dock.css>
+<style>
+#table{position:fixed;left:50%;translate:-50% 0;transform-origin:top;width:min(900px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:22px;opacity:0;transition:opacity .6s}#table.on{opacity:1}
+.f{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:150px;padding:20px 20px 18px;border:0;border-radius:6px 18px 18px 18px;background:#efe3d0;color:#2a1614;text-align:left;font-weight:500;box-shadow:0 14px 24px -8px rgba(0,0,0,.5);transition:translate .45s var(--spring),opacity .4s,background .2s,box-shadow .2s}
+.f:before{content:"";position:absolute;left:0;top:-13px;width:42%;height:14px;border-radius:10px 10px 0 0;background:inherit}
+.f b{font-size:21px;line-height:1.15;letter-spacing:-.015em;font-weight:700}.f span{margin-top:12px;font-size:16px;line-height:1.5;color:#5b443d}.f small{margin-top:auto;padding-top:10px;font-size:15px;font-weight:600;color:#5b443d}
+button.f:hover{background:#f8efe2;translate:0 -4px}.f.on{background:#fff9ef;translate:0 -8px;box-shadow:0 0 0 4px #a3202e,0 0 0 7px var(--cream),0 18px 30px -8px rgba(0,0,0,.55)}.given .f{cursor:default}.given .f:not(.on){opacity:.55;translate:0 0;background:#efe3d0}
+#f button{width:auto;padding:0 22px;color:#fff}.pickfirst #f{display:none}.has #f,.has .note{display:none}
+#log{min-height:0}#log:empty{display:none}#log i{font-style:normal}#log .no b{color:#ffb4a4}
+.try .hold{min-height:44px;border-radius:22px;background:rgba(248,239,226,.13);color:var(--cream);font-size:15.5px}.try .hold>span+span{background:var(--cream);color:#2a1614}.try .hold b{font-weight:600}
+#url{margin:0 0 4px;text-align:left}#url input{border:0;background:rgba(248,239,226,.96);color:#2a1614}
+#till{color:var(--dim)}.try:empty{display:none}
+@media(max-width:620px){.try{flex-wrap:wrap;justify-content:center}}
+@media(max-width:760px){#table{grid-template-columns:1fr;gap:20px}.f{min-height:0;padding:12px 16px}.f:before{top:-9px;height:10px;width:32%}.f b{font-size:18px}.f span{margin-top:3px;font-size:14.5px;line-height:1.35}.f small{display:none}.f.on{translate:0 -2px}#table.seen .f:not(.on){display:none}}
+@media(prefers-reduced-motion:reduce){.f{transition:none}}
+</style>
+<canvas id=cloth role=img></canvas><div class=light></div><div class=dark></div><div id=table></div>
+<main class="dock pickfirst" id=dock><div class=hub><canvas id=ball aria-hidden=true></canvas></div>
+<div class=top><span id=who>You lend</span><span id=till></span></div><div class=talk id=talk aria-live=polite></div>
+<ul class=steal id=log aria-live=polite></ul><div id=url></div><form id=f><input type=text id=n maxlength=20 autocomplete=given-name enterkeyhint=go aria-label="Your first name" placeholder="Your first name"><button>Make the link</button></form><div class=try id=try></div></main>
+<script type=module>
+import {knit,yarnColor} from '/knit.js';import {ball} from '/ball.js';import {$,el,ago,hold} from '/parts.js';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,helper=ball($('ball')),HOW='https://github.com/kadoo69/hand-me-down#lend-your-own-box-folder';const ONE=['Lend one','folder'],TWO=['Lent to','a friend'];let shelf=[],pick=null,mine=null,busy=false,cloth=null,ended=false,words=ONE,shown='',told=false;
+document.documentElement.style.setProperty('--yarn',yarnColor('cranberry'));helper.color('#efe4d2');
+const keep=()=>{try{mine?sessionStorage.setItem('lent',JSON.stringify(mine)):sessionStorage.removeItem('lent')}catch{}};try{mine=JSON.parse(sessionStorage.getItem('lent'))}catch{}
+const talk=(h,p)=>$('talk').replaceChildren(el('h1',h),...(p?[el('p',p)]:[]));
+const call=async(u,o={})=>{try{return await(await fetch('/api/lend'+u,{...o,headers:{...(mine?{'x-owner':mine.owner}:{}),...(o.body?{'content-type':'application/json'}:{})}})).json()}catch{return {say:'You seem to be offline.',more:'Nothing was changed.'}}};
+const hub=()=>{const b=document.querySelector('.hub').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height*.3}},small=()=>innerWidth<=760;
+const place=()=>{const top=document.querySelector('.hub').getBoundingClientRect().top;return {top,at:Math.max(.07,top*(small()?.14:.17)/innerHeight),share:small()?.86:.8,cell:small()?5.2:Math.max(7,innerWidth/190)}};
+const look=()=>{const {top,...p}=place();return {lines:small()?words:[words.join(' ')],yarn:'cranberry',pattern:'plain',seed:'lend',...p}};
+const lay=()=>{const {top}=place(),t=$('table'),from=top*(small()?.3:.42),room=top-from-14;if(!t.offsetHeight)return;t.style.scale=Math.min(1,room/t.offsetHeight);t.style.top=Math.max(from,from+(room-t.offsetHeight)/2)+'px'};
+new ResizeObserver(lay).observe($('dock'));
+const say=async w=>{words=w;$('cloth').setAttribute('aria-label','Knitting that says: '+w.join(' '));if(calm)return cloth.set(look());helper.work();await cloth.wave(look(),1300);helper.rest()};
+const plain=n=>n.replace(/\.[a-z0-9]{2,4}$/i,'');
+function table(){const given=!!mine||ended;if(!mine||ended)$('table').classList.remove('seen');$('table').classList.toggle('given',given);$('table').replaceChildren(...shelf.map(f=>{const b=el(given?'div':'button',null,'f'+(f.id===pick?' on':''));b.append(el('b',f.name),el('span',f.papers.map(plain).join(', ')),el('small',ended?'Shut':given?(f.id===pick?'Lent':'Stays shut'):''));if(!given){b.type='button';b.setAttribute('aria-pressed',f.id===pick);b.onclick=()=>choose(f)}return b}));lay()}
+function choose(f){if(busy)return;pick=f.id;for(const [k,b] of [...$('table').children].entries()){b.classList.toggle('on',shelf[k].id===pick);b.setAttribute('aria-pressed',shelf[k].id===pick)}$('dock').classList.remove('pickfirst');talk('Lend “'+f.name+'”','Your friend sees your first name. The other folders stay shut.');if(!small())$('n').focus({preventScroll:true})}
+const link=()=>location.origin+mine.link;
+const button=(t,go,main)=>{const b=el('button',t,main?'main':'');b.type='button';b.onclick=()=>go(b);return b},go=(t,to,main)=>{const a=el('a',t,main?'main':'');a.href=to;return a};
+function begin(){mine=null;keep();pick=null;ended=told=false;shown='';$('dock').className='dock pickfirst';$('log').replaceChildren();$('url').replaceChildren();$('try').replaceChildren();$('till').textContent='';talk('Which folder do you lend?','These three are made up, so nothing of yours is used.');table()}
+async function copy(b){try{await navigator.clipboard.writeText(link());b.textContent='Copied';setTimeout(()=>{b.textContent='Copy the link'},1800)}catch{const i=el('input');i.type='text';i.readOnly=true;i.value=link();i.setAttribute('aria-label','The link for your friend');$('url').replaceChildren(i);i.select()}}
+function lent(){$('dock').classList.remove('pickfirst');$('dock').classList.add('has');$('till').textContent='Ends '+new Date(mine.until).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});talk('Send this link to a friend','They get a helper that can open this one folder. No sign-up.');
+ const open=go('Open it as your friend',mine.link);open.target='_blank';$('try').replaceChildren(button('Copy the link',copy,true),open,hold('Take it back','Hold to take back','Taken back',back));table()}
+$('f').onsubmit=async e=>{e.preventDefault();const from=$('n').value.trim();if(busy)return;if(!from)return $('n').focus();busy=true;helper.work(6);const x=await call('',{method:'POST',body:JSON.stringify({from,folder:pick})});helper.rest();busy=false;if(!x.link){helper.no();return talk(x.why||x.say||'Something went wrong.',x.why?'':x.more)}mine={...x,folder:pick};keep();$('n').blur();lent();say(TWO);watch()};
+// What the giver's computer wrote down. Never what was asked, only what was opened or refused.
+const TRIED={login:'Tried to get the login',change:'Tried to change something'};
+const line=e=>{const l=el('li',null,e.no?'no':''),d=el('div'),s=el('span',e.came?'Your friend opened the link':e.read?'Read '+e.read.map(plain).join(', '):TRIED[e.no]||'Tried to open '+(e.no==='something else'?e.no:plain(e.no)));d.append(s,el('b',e.no?'Refused':ago(e.at)));l.append(d);return l};
+async function watch(){if(!mine||busy||ended||document.hidden)return;const was=mine,x=await call('');if(mine!==was||busy||ended)return;if(x.gone)return done('Your link has ended','Its 30 minutes are over.');if(!x.ok)return;if(x.ended)return done('Your link has ended',x.ended==='time'?'Its 30 minutes are over.':'You took it back.');
+ const now=JSON.stringify(x.log)+Math.floor(Date.now()/60000);if(now===shown)return;if(x.log.length&&!told){told=true;talk('You see what it opens','Never what was asked.')}if(x.log.at(-1)?.no&&shown)helper.no();shown=now;$('log').replaceChildren(...x.log.slice(small()?-2:-3).map(line));$('table').classList.toggle('seen',x.log.length>0);lay()}
+async function back(){busy=true;helper.work(-9);const x=await call('/back',{method:'POST'});busy=false;helper.rest();if(!x.ok&&!x.gone){talk(x.say,'It is still lent. Try once more.');return lentAgain()}done('Your friend is out',x.seconds?'It took '+x.seconds+' second'+(x.seconds===1?'':'s')+'. The link opens nothing now.':'The link opens nothing now.')}
+const lentAgain=()=>$('try').lastChild.replaceWith(hold('Take it back','Hold to take back','Taken back',back));
+async function done(h,p){ended=true;$('till').textContent='';$('log').replaceChildren();$('url').replaceChildren();talk(h,p);$('try').replaceChildren(button('Lend another',()=>{begin();say(ONE)},true),go('Lend from your own Box',HOW));mine=null;pick=null;keep();table();if(cloth){helper.work(-9);await cloth.unravel(1500);helper.rest()}}
+addEventListener('resize',()=>{if(cloth&&!ended)cloth.set(look());lay()});document.addEventListener('visibilitychange',watch);setInterval(watch,2000);
+async function first(){await document.fonts.load('800 20px Bricolage').catch(()=>{});const x=await call('/folders');if(!x.folders){talk('One moment',x.say);return setTimeout(first,3000)}shelf=x.folders;if(mine){pick=mine.folder;words=TWO;lent();watch()}else begin();cloth=knit($('cloth'),{...look(),source:hub});helper.work(7);await cloth.make(calm?1:1500);helper.rest();lay();$('table').classList.add('on')}
+first();
+</script></html>

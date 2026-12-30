@@ -934,7 +934,7 @@ function commitPendingUndo(state, pending, currentDay) {
   return response;
 }
 
-export function createCounter({ gifts, now = () => new Date(), identify, codes } = {}) {
+export function createCounter({ gifts, now = () => new Date(), identify, codes, lend } = {}) {
   if (typeof gifts !== 'function') {
     throw new Error('createCounter requires a gifts(name) function.');
   }
@@ -1012,6 +1012,19 @@ export function createCounter({ gifts, now = () => new Date(), identify, codes }
     }
 
     const { method, url } = req;
+    // The public page only: visitors lending made-up folders. Its rules are in lend.mjs.
+    if (lend && gift.lends === true && url.startsWith('/lend/')) {
+      let body = null;
+      if (method === 'POST') {
+        try {
+          body = await readJsonBody(req);
+        } catch (err) {
+          return send(res, err.status || 400, { ok: false, why: err.why || 'Could not read that JSON.' }, err.status === 413 ? { connection: 'close' } : {});
+        }
+      }
+      const [status, payload] = lend({ method, url, link: readLinkHeader(req).hash, owner: req.headers?.['x-owner'], body });
+      return send(res, status, payload);
+    }
     const fileId = method === 'GET' ? /^\/files\/(\d{1,20})$/.exec(url)?.[1] : undefined;
     const isGet = method === 'GET' && (url === '/jobs' || url === '/site' || url === '/log' || url === '/files' || fileId);
     const isPost =

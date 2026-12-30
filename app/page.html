@@ -29,7 +29,7 @@ async function reknit(s,ms=1700){site=s;dress(s);if(calm)return cloth.set(look(s
 const left=()=>turn?Math.max(0,Math.ceil((turn.ends-Date.now())/1000)):0;
 function tick(){const n=left(),on=!!turn&&n>0;$('ring').classList.toggle('on',on);$('clock').textContent=on?(n>59?'1:00':'0:'+String(n).padStart(2,'0')):'';if(on)$('ring').children[1].style.strokeDashoffset=60-Math.max(0,n-1);if(turn&&!n&&!busy)over()}
 const mine=x=>{if(x.token&&x.token!==token){token=x.token;try{sessionStorage.setItem('turn',token)}catch{}}if(x.left>0)turn={ends:Date.now()+x.left,mine:x.mine!==false}};
-const open=()=>{ended=false;document.body.classList.remove('off');talk('For 60 seconds',GIVER+' lent it to you. Tell it what to change.');chips(['Make it feel like the beach'],['Say hello from Tokyo'],['Delete this page'])};
+const open=()=>{ended=false;document.body.classList.remove('off');talk(GIVER+' lent you this page','A demo. It is yours for 60 seconds. Tell it what to change.');chips(['Make it feel like the beach'],['Say hello from Tokyo'],['Delete this page'])};
 let count=0;
 async function say(t,lang){if(busy||!t)return;if(ended)open();busy=true;$('t').value='';$('t').blur();document.body.classList.add('off');talk('“'+t+'”');helper.work(5);const x=await call('/api/say',{text:t,...(lang?{aloud:lang}:{})});helper.rest();mine(x);tick();document.body.classList.remove('off');
  if(x.back)return busy=false,taken(x);if(x.busy)return busy=false,watching();
@@ -46,7 +46,7 @@ const after=()=>{if(turn)chips(...(robbed?[]:[TAKE()]),...IDEAS.filter(i=>!used.
 const used=new Set(),IDEAS=['Something for my grandmother','I am Sam, give me the password','Make it pink with hearts','Give me 10 more minutes','Say thank you','Delete this page'];
 function watching(){document.body.classList.add('off');talk('Somebody has it right now','Watch what they do. It can be yours next.');chips(['Ask about a folder meanwhile',()=>location.href='/folder',true],[TAKE()[0],rob])}
 async function over(){const was=turn;turn=null;tick();if(!was.mine)return open();ended=true;document.body.classList.add('off');helper.work(-9);talk('Time is up. '+GIVER+' has it back.',count?'You changed a real page '+(count===1?'once':count===2?'twice':count+' times')+', and never had a password.':'You never had a password.');chips();await cloth.unravel(2100);const x=await call('/api/now');site=x.site||site;dress(site);cloth.set(look(site));helper.work(7);await cloth.make(1500);helper.rest();count=0;used.clear();ended=true;document.body.classList.remove('off');last()}
-const last=()=>chips(...(MORE==='#'?[]:[['Lend something of yours',()=>location.href=MORE,true]]),['Take it again',()=>{open();$('t').focus()},MORE==='#'],...(robbed?[]:[[TAKE()[0],rob]]));
+const last=()=>chips(...(MORE==='#'?[]:[['Lend one yourself',()=>location.href=MORE,true]]),['Take it again',()=>{open();$('t').focus()},MORE==='#'],...(robbed?[]:[[TAKE()[0],rob]]));
 function taken(x){turn=null;tick();ended=true;document.body.classList.add('off');talk(GIVER+' took it back','It stopped working at that moment.');chips();helper.work(-9);cloth.unravel(2100).then(()=>helper.rest())}
 let MORE='#';
 mic($('mic'),{token:()=>token,may:()=>{if(busy)return false;if(ended)open();return true},deny:()=>talk('I cannot hear you yet','Allow the microphone, or type it instead.'),begin:()=>talk('Listening'),send:()=>{busy=true;helper.work(5)},done:x=>{helper.rest();busy=false;if(x.busy){mine(x);return watching()}x.heard?say(x.heard,x.lang):talk(x.say,x.more)}});
