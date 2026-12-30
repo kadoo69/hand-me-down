@@ -33,7 +33,7 @@ export function checkGift(g,now=new Date()){
   }
   return {to:g.to.trim(),giver:g.giver.trim(),linkHash:g.linkHash,site:g.site,jobs,back:false,until,...(folder?{folder}:{}),...(only?{only}:{}),yarn:['cranberry','pine','coal'].includes(g.yarn)?g.yarn:'cranberry'};
 }
-export function giftBook(dir,{github,files,firstSite,now=()=>new Date()}={}){
+export function giftBook(dir,{github,files,firstSite,listed=false,now=()=>new Date()}={}){
   const f=path.join(dir,'gifts.json'), lockDir=f+'.lock', stores=new Map(), states=new Map(), once=(m,k,make)=>{if(!m.has(k))m.set(k,make());return m.get(k)};
   const read=()=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')return {};throw e}};
   const save=b=>{fs.mkdirSync(dir,{recursive:true});const t=f+'.'+process.pid+'.tmp';fs.writeFileSync(t,JSON.stringify(b,null,2),{mode:0o600});fs.renameSync(t,f)};
@@ -82,7 +82,7 @@ export function giftBook(dir,{github,files,firstSite,now=()=>new Date()}={}){
       const b=read();
       if(!Object.hasOwn(b,name))return null;
       const g=b[name], back=Boolean(g.back)||isPassed(g.until,new Date(now()).getTime());
-      return {...g,back,store:store(g.site),...(files?{files}:{}),stateStore:state(name),...(Object.hasOwn(g,'only')?{doorStore:door(name,g)}:{}),starts:once(states,'site:'+g.site,()=>fileState(path.join(dir,'sites',g.site,'starts.json'))),addLink:rec=>addLink(name,rec),dropLink:hash=>dropLink(name,hash)};
+      return {...g,back,store:store(g.site),...(files?{files}:{}),...(listed?{listed}:{}),stateStore:state(name),...(Object.hasOwn(g,'only')?{doorStore:door(name,g)}:{}),starts:once(states,'site:'+g.site,()=>fileState(path.join(dir,'sites',g.site,'starts.json'))),addLink:rec=>addLink(name,rec),dropLink:hash=>dropLink(name,hash)};
     },
     add(name,g){okName(name);return withLock(()=>{const b=read();if(Object.hasOwn(b,name))throw new Error('That gift exists already');const d=new Date(now());b[name]={...checkGift(g,d),madeAt:d.toISOString()};save(b);return b[name].only?{mail:mask(b[name].only)}:{}})},
     // Lends one folder with a gift that exists already, or with null stops lending it.

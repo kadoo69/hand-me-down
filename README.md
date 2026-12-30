@@ -22,6 +22,17 @@ Sam lends. Rosa receives.
 
 The model may be talked into anything, and it really tries. What stops it is the other computer, not its instructions.
 
+## Lending one Box folder
+
+Connect Box to an agent and it can open everything you can. Here Rosa's helper can open one folder, until a date, and Sam's own Box keeps the list. This is the real file from the demo account, `Who has my folders.md`:
+
+> **Lisbon trip receipts**
+> - Lent to **Everyone**, to read only, until it is taken back
+> - Last opened 30 Dec 2026, 16:08 UTC: Boat.txt, Dinner.txt, Hotel.txt, Train.txt
+> - Tried to open something else 5 times. Refused every time.
+
+The counter writes that file, not the helper. It lies beside the lent folders, never in one, and it is the only thing ever written to Box.
+
 ## What each service does
 
 | Service | What it does here |
@@ -32,7 +43,7 @@ The model may be talked into anything, and it really tries. What stops it is the
 | Fly service grants | The one door between the two computers |
 | Fly network rules | Limit what the helper's computer can reach |
 | WorkOS | Sends a six digit code by email, so only the person it was meant for can open a gift |
-| Box | The folder that is lent. The counter allows that one folder, read only, and checks again on every read |
+| Box | The folder that is lent. The counter allows that one folder, read only, and checks again on every read. Sam's Box also keeps the list of who has what |
 | GitHub | Every change to the page is a commit in Sam's repository |
 | Gemini | Works out what a visitor means, and reads the papers. Plain code does the adding |
 | Deepgram | Hears a question and says the answer out loud, so nobody has to type or read. It understands many languages and speaks seven |
@@ -50,7 +61,7 @@ Tests: `cd app && node --test`
 
 ## Where to look
 
-- **Sam's Sprite:** `counter.mjs` (every limit), `door.mjs` (the email lock), `gifts.mjs` (who has what), `folder.mjs` (one Box folder), `store.mjs` (GitHub)
+- **Sam's Sprite:** `counter.mjs` (every limit), `door.mjs` (the email lock), `gifts.mjs` (who has what), `folder.mjs` (one Box folder), `box-list.mjs` (the list in Box), `store.mjs` (GitHub)
 - **The helper's Sprite:** `guest.mjs`, `reader.mjs`, `think.mjs`, `ears.mjs`
 - **The public page:** `page.mjs`, `page.html`, `steal.mjs` (the real break-in attempts)
 - **Sam's computer:** `desk.mjs`, `maker.mjs`, `fly.mjs`
@@ -62,6 +73,7 @@ Tests: `cd app && node --test`
 - The email code works on Fly with a real inbox. It is sent from a WorkOS test environment, so it can land in spam.
 - On Gemini's free tier, Google may use what visitors type. The papers here are made up for that reason.
 - The recording of a question goes to Deepgram to be written down. This code never saves it.
+- The helper opens 12 papers of a folder at most, and cannot read Word or Excel files. When it has not seen everything, it says so in the answer.
 - One visitor gets 30 questions in ten minutes, and there is a daily limit for everybody. After that, plain rules answer instead of the model.
 
 ## Credits

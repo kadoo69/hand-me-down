@@ -1145,7 +1145,7 @@ export function createCounter({ gifts, now = () => new Date(), identify, codes }
           state.reads.push({ at: nowDate.toISOString(), file: got ? got.name : null, ok: Boolean(got) });
           pruneState(state, today);
           await persistence.writeState(cloneState(state));
-          return got ? send(res, 200, { ok: true, name: got.name, data: got.data.toString('base64') }) : no();
+          return got ? send(res, 200, { ok: true, name: got.name, data: got.data.toString('base64') }) : send(res, 403, { ok: false, why: `${still.giver} did not lend that.`, ...(still.listed ? { listed: true } : {}) });
         } catch (err) {
           if (err.code === 'TOO_BIG') return send(res, 403, { ok: false, why: err.message });
           return sendStoreError(res, err);
